@@ -57,6 +57,9 @@ scores = metrics(path_to_estimate_file, path_to_reference)
 metrics = speechmetrics.load(['bsseval', 'mosnet'], window_length)
 scores = metrics(path_to_estimate_file, path_to_reference)
 
+# To compute the average score for each metric across all windows:
+mosnet_mean = np.mean(scores["mosnet"])
+srmr_mean = np.mean(scores["srmr"])
 ```
 
 # Available metrics

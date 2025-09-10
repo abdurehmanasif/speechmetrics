@@ -1,11 +1,11 @@
-from .. import Metric
 import numpy as np
-from numpy.linalg import norm
+
+from .. import Metric
 
 
 class SISDR(Metric):
     def __init__(self, window, hop=None):
-        super(SISDR, self).__init__(name='SISDR', window=window, hop=hop)
+        super(SISDR, self).__init__(name="SISDR", window=window, hop=hop)
         self.mono = True
 
     def test_window(self, audios, rate):
@@ -26,7 +26,8 @@ class SISDR(Metric):
         Sss = (e_true**2).sum()
         Snn = (e_res**2).sum()
 
-        return {'sisdr': 10 * np.log10((eps+ Sss)/(eps + Snn))}
+        return {"sisdr": 10 * np.log10((eps + Sss) / (eps + Snn))}
+
 
 def load(window, hop=None):
     return SISDR(window, hop)

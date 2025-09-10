@@ -8,11 +8,15 @@
 
 This code has been implemented by Anne Archibald, and has been discussed on the
 ML."""
-from __future__  import division
-import numpy as np
+
+from __future__ import division
+
 import warnings
 
-def segment_axis(a, length, overlap=0, axis=None, end='cut', endvalue=0):
+import numpy as np
+
+
+def segment_axis(a, length, overlap=0, axis=None, end="cut", endvalue=0):
     """Generate a new array that chops the given array along the given axis
     into overlapping frames.
 
@@ -42,83 +46,92 @@ def segment_axis(a, length, overlap=0, axis=None, end='cut', endvalue=0):
     """
 
     if axis is None:
-        a = np.ravel(a) # may copy
+        a = np.ravel(a)  # may copy
         axis = 0
 
-    l = a.shape[axis]
+    axis_length = a.shape[axis]
 
     if overlap >= length:
         raise ValueError("frames cannot overlap by more than 100%")
     if overlap < 0 or length <= 0:
-        raise ValueError("overlap must be nonnegative and length must "\
-                          "be positive")
+        raise ValueError("overlap must be nonnegative and length must be positive")
 
-    if l < length or (l-length) % (length-overlap):
-        if l>length:
-            roundup = length + (1+(l-length)//(length-overlap))*(length-overlap)
-            rounddown = length + ((l-length)//(length-overlap))*(length-overlap)
+    if axis_length < length or (axis_length - length) % (length - overlap):
+        if axis_length > length:
+            roundup = length + (1 + (axis_length - length) // (length - overlap)) * (
+                length - overlap
+            )
+            rounddown = length + ((axis_length - length) // (length - overlap)) * (
+                length - overlap
+            )
         else:
             roundup = length
             rounddown = 0
-        assert rounddown < l < roundup
-        assert roundup == rounddown + (length-overlap) \
-               or (roundup == length and rounddown == 0)
-        a = a.swapaxes(-1,axis)
+        assert rounddown < axis_length < roundup
+        assert roundup == rounddown + (length - overlap) or (
+            roundup == length and rounddown == 0
+        )
+        a = a.swapaxes(-1, axis)
 
-        if end == 'cut':
+        if end == "cut":
             a = a[..., :rounddown]
-        elif end in ['pad','wrap']: # copying will be necessary
+        elif end in ["pad", "wrap"]:  # copying will be necessary
             s = list(a.shape)
             s[-1] = roundup
-            b = np.empty(s,dtype=a.dtype)
-            if end in ['pad','wrap']:
-                b[..., :l] = a
-            if end == 'pad':
-                b[..., l:] = endvalue
-            elif end == 'wrap':
-                b[..., l:] = a[..., :roundup-l]
+            b = np.empty(s, dtype=a.dtype)
+            if end in ["pad", "wrap"]:
+                b[..., :axis_length] = a
+            if end == "pad":
+                b[..., axis_length:] = endvalue
+            elif end == "wrap":
+                b[..., axis_length:] = a[..., : roundup - axis_length]
             a = b
-        elif end == 'delay':
+        elif end == "delay":
             s = list(a.shape)
-            l_orig = l
-            l += overlap
+            l_orig = axis_length
+            axis_length += overlap
             # if l not divisible by length, pad last frame with zeros
-            if l_orig % (length-overlap):
-                roundup = length + (1+(l-length)//(length-overlap))*(length-overlap)
+            if l_orig % (length - overlap):
+                roundup = length + (
+                    1 + (axis_length - length) // (length - overlap)
+                ) * (length - overlap)
             else:
-                roundup = l
+                roundup = axis_length
             s[-1] = roundup
-            b = np.empty(s,dtype=a.dtype)
+            b = np.empty(s, dtype=a.dtype)
 
             b[..., :(overlap)] = endvalue
-            b[..., (overlap):(l_orig+overlap)] = a
-            b[..., (l_orig+overlap):] = endvalue
+            b[..., (overlap) : (l_orig + overlap)] = a
+            b[..., (l_orig + overlap) :] = endvalue
             a = b
         else:
             raise ValueError("end has to be either 'cut', 'pad', 'wrap', or 'delay'.")
 
-        a = a.swapaxes(-1,axis)
+        a = a.swapaxes(-1, axis)
 
-
-    l = a.shape[axis]
-    if l == 0:
-        raise ValueError("Not enough data points to segment array in 'cut' mode; "\
-              "try 'pad' or 'wrap'")
-    assert l >= length
-    assert (l-length) % (length-overlap) == 0
-    n = 1 + (l-length) // (length-overlap)
+    axis_length = a.shape[axis]
+    if axis_length == 0:
+        raise ValueError(
+            "Not enough data points to segment array in 'cut' mode; try 'pad' or 'wrap'"
+        )
+    assert axis_length >= length
+    assert (axis_length - length) % (length - overlap) == 0
+    n = 1 + (axis_length - length) // (length - overlap)
     s = a.strides[axis]
-    newshape = a.shape[:axis] + (n,length) + a.shape[axis+1:]
-    newstrides = a.strides[:axis] + ((length-overlap)*s,s) + a.strides[axis+1:]
+    newshape = a.shape[:axis] + (n, length) + a.shape[axis + 1 :]
+    newstrides = a.strides[:axis] + ((length - overlap) * s, s) + a.strides[axis + 1 :]
 
     try:
-        return np.ndarray.__new__(np.ndarray, strides=newstrides,
-                                  shape=newshape, buffer=a, dtype=a.dtype)
+        return np.ndarray.__new__(
+            np.ndarray, strides=newstrides, shape=newshape, buffer=a, dtype=a.dtype
+        )
     except TypeError:
         warnings.warn("Problem with ndarray creation forces copy.")
         a = a.copy()
         # Shape doesn't change but strides does
-        newstrides = a.strides[:axis] + ((length-overlap)*s,s) \
-                     + a.strides[axis+1:]
-        return np.ndarray.__new__(np.ndarray, strides=newstrides,
-                                  shape=newshape, buffer=a, dtype=a.dtype)
+        newstrides = (
+            a.strides[:axis] + ((length - overlap) * s, s) + a.strides[axis + 1 :]
+        )
+        return np.ndarray.__new__(
+            np.ndarray, strides=newstrides, shape=newshape, buffer=a, dtype=a.dtype
+        )

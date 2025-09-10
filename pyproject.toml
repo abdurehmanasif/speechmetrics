@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speechmetrics"
+version = "1.0.1"
+description = "Wrapper around multiple objective speech quality/intelligibility metrics"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+authors = [
+  { name = "Contributors" }
+]
+dependencies = [
+  "numpy>=1.23",
+  "scipy>=1.9",
+  "tqdm>=4.66",
+  "resampy>=0.4",
+  "pystoi>=0.3",
+  "museval>=0.4",
+  "librosa>=0.10",
+  "soundfile>=0.12",
+]
+
+[project.optional-dependencies]
+mosnet = [
+  "keras>=3.0.0",
+]
+pesq = [
+  "pesq>=0.0.4",
+]
+nbpesq = [
+  "pypesq>=1.2",
+]
+srmr = [
+  "srmrpy @ git+https://github.com/jfsantos/SRMRpy",
+]
+
+[project.urls]
+Homepage = "https://github.com/aliutkus/speechmetrics"
+Repository = "https://github.com/aliutkus/speechmetrics"
+
+[project.scripts]
+speechmetrics = "speechmetrics.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["speechmetrics*"]
+

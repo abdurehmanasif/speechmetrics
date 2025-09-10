@@ -1,4 +1,1 @@
-from . import bsseval
-from . import pesq
-from . import stoi
-from . import nb_pesq
+from . import bsseval, nb_pesq, pesq, stoi
